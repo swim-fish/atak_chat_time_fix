@@ -8,7 +8,7 @@
 
 buildscript {
 
-    ext.PLUGIN_VERSION = "0.1"
+    ext.PLUGIN_VERSION = "1.0.0"
     // Lowest ATAK line this plugin declares support for; compiled against the 5.8 SDK.
     ext.ATAK_VERSION = project.findProperty('atakVersion') ?: '5.6.0'
 
@@ -93,6 +93,26 @@ allprojects {
 // Please see the A-3 in https://en.wikipedia.org/wiki/List_of_ISO_3166_country_codes
 
 
+// Release signing comes from local.properties (git-ignored). Without all four
+// values the release APK is unsigned, which is what a TAK Third Party Pipeline
+// (TPP) submission needs: TPP signs the APK itself.
+def loadLocalProperty = { String name ->
+    def fromProject = project.properties[name]
+    if (fromProject != null) return fromProject
+    def propFile = rootProject.file('local.properties')
+    if (!propFile.isFile()) return null
+    def prop = new Properties()
+    propFile.withReader { prop.load(it) }
+    return prop.getProperty(name)
+}
+def releaseStoreFile = loadLocalProperty('releaseStoreFile')
+def releaseStorePassword = loadLocalProperty('releaseStorePassword')
+def releaseKeyAlias = loadLocalProperty('releaseKeyAlias')
+def releaseKeyPassword = loadLocalProperty('releaseKeyPassword')
+def haveReleaseKeystore = releaseStoreFile != null &&
+        rootProject.file(releaseStoreFile.toString()).exists() &&
+        releaseStorePassword != null && releaseKeyAlias != null && releaseKeyPassword != null
+
 def supportedFlavors = [
     [ name : 'civ', default: true ],
 ]
@@ -131,18 +151,16 @@ android {
     }
 
 
+    // Debug builds use Android's default debug keystore. Release builds are
+    // signed only when local.properties names a release keystore.
     signingConfigs {
-        debug {
-            storeFile file("${buildDir}/android_keystore")
-            storePassword "tnttnt"
-            keyAlias "wintec_mapping"
-            keyPassword "tnttnt"
-        }
-        release {
-            storeFile file("${buildDir}/android_keystore")
-            storePassword "tnttnt"
-            keyAlias "wintec_mapping"
-            keyPassword "tnttnt"
+        if (haveReleaseKeystore) {
+            release {
+                storeFile rootProject.file(releaseStoreFile.toString())
+                storePassword releaseStorePassword.toString()
+                keyAlias releaseKeyAlias.toString()
+                keyPassword releaseKeyPassword.toString()
+            }
         }
     }
 
@@ -153,8 +171,10 @@ android {
         }
         release {
             minifyEnabled true
-            proguardFiles 'proguard-gradle.txt', 'proguard-gradle-repackage.txt'
-            signingConfig signingConfigs.release
+            proguardFile 'proguard-gradle.txt'
+            if (haveReleaseKeystore) {
+                signingConfig signingConfigs.release
+            }
             matchingFallbacks = ['odk']
         }
     }
@@ -242,7 +262,6 @@ android {
 }
 
 afterEvaluate {
-    project.file('proguard-gradle-repackage.txt').text = "-repackageclasses atakplugin.${rootProject.getName()}"
 
     try { 
         tasks.named("compile" + getCommandFlavor() + "ReleaseKotlin") {

@@ -1,8 +1,14 @@
 .gradle/
 build/
 app/build/
-app/proguard-gradle-repackage.txt
 local.properties
 *.iml
 .idea/
 .takdev/
+dist/
+__pycache__/
+*.pyc
+# Signing material stays local
+*.keystore
+*.jks
+*.p12

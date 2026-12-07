@@ -12,6 +12,7 @@
 
 
 -dontskipnonpubliclibraryclasses
+-repackageclasses atakplugin.atak_chat_time_fix
 -dontshrink
 -dontoptimize
 

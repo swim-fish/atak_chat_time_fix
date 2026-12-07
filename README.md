@@ -52,6 +52,16 @@ sdk.path=C:/path/to/ATAK-CIV-5.8.0.12-SDK
 The plugin compiles against the 5.8 SDK and declares `ATAK_VERSION` 5.6.0, so
 ATAK 5.6 and later load it. Override with `-PatakVersion=5.8.0`.
 
+Release builds (`assembleCivRelease`) are signed only when `local.properties`
+sets `releaseStoreFile`, `releaseStorePassword`, `releaseKeyAlias` and
+`releaseKeyPassword`; otherwise the APK is unsigned.
+
+## Release
+
+Releases go through the TAK Third Party Pipeline, which builds, scans and
+signs the plugin. See [docs/release/tpp-runbook.md](docs/release/tpp-runbook.md)
+and [CHANGELOG.md](CHANGELOG.md).
+
 ## Tested
 
 ATAK-CIV 5.7.0.15 developer build on an x86_64 emulator (API 36). Messages
