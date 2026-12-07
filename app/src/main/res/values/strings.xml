@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Chat Time Fix</string>
+    <string name="app_desc">Finds chat messages whose time is in the future and removes them, so a conversation is no longer stuck behind them.</string>
+    <string name="pane_hint">Lists chat messages that ATAK sorts as later than now (receiveTime, or sentTime when receiveTime is missing). Delete removes only the listed messages.</string>
+    <string name="scan">Scan</string>
+    <string name="delete">Delete listed</string>
+    <string name="add_test">Add test message (+1 day, All Chat Rooms)</string>
+    <string name="status_none">No future messages found (tolerance 5 min).</string>
+    <string name="status_found">%1$d future message(s) found.</string>
+    <string name="status_removed">Removed %1$d of %2$d. Reopen the conversation to refresh it.</string>
+    <string name="status_test_added">Test message added. Open All Chat Rooms, then Scan.</string>
+    <string name="status_test_failed">Adding the test message failed; see the ATAK log.</string>
+    <string name="confirm_title">Delete %1$d message(s)?</string>
+    <string name="confirm_body">This cannot be undone.</string>
+</resources>
