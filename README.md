@@ -29,6 +29,8 @@ Open **Chat Time Fix** from the ATAK tool menu.
 3. A confirmation lists the messages that will be removed. Only **OK**
    removes them (`ChatDatabase.removeChatMessage`); **Cancel** keeps them.
    Reopen the conversation to refresh it.
+4. After a removal the first button reads **Rescan**. Press it to scan again,
+   for example after more future messages arrive.
 
 Deleting a message in ATAK does not delete any copy kept by another app (for
 example the Meshtastic app); such an app may deliver it again.
@@ -63,7 +65,9 @@ plugin.
 Icon state, same emulator: white with no future messages; after a message
 was sent with the emulator clock set one day ahead and ATAK restarted, the
 wrench turned yellow; after removing that message in the pane it turned
-white again.
+white again. With the button showing **Rescan**, another message was sent
+with the clock one day ahead; **Rescan** listed it and turned the wrench
+yellow, and removing it turned the wrench white.
 
 ## Icon
 

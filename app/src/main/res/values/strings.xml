@@ -4,6 +4,7 @@
     <string name="app_desc">Finds chat messages whose time is in the future and removes them, so a conversation is no longer stuck behind them.</string>
     <string name="pane_hint">Finds chat messages that ATAK sorts as later than now (receiveTime, or sentTime when receiveTime is missing). Pick the messages to remove; nothing is removed before you confirm.</string>
     <string name="find">Clear future messages</string>
+    <string name="rescan">Rescan</string>
     <string name="select_all">Select all</string>
     <string name="remove">Remove</string>
     <string name="remove_selected">Remove selected (%1$d)</string>

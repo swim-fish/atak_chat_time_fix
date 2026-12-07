@@ -4,6 +4,7 @@
     <string name="app_desc">找出時間在未來的聊天訊息並刪除，讓對話不再被卡住。</string>
     <string name="pane_hint">找出 ATAK 排序時晚於現在的聊天訊息（看 receiveTime，沒有時看 sentTime）。勾選要移除的訊息；確認之前不會移除任何訊息。</string>
     <string name="find">清除未來訊息</string>
+    <string name="rescan">重新掃描</string>
     <string name="select_all">全選</string>
     <string name="remove">移除</string>
     <string name="remove_selected">移除選取的訊息（%1$d）</string>

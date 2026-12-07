@@ -53,6 +53,7 @@ public class ChatTimeFixPlugin implements IPlugin {
     private CheckBox selectAll;
     private LinearLayout rows;
     private Button removeSelected;
+    private Button findButton;
 
     /** Findings shown in the list, in the same order as {@link #boxes}. */
     private final List<FutureMessageScanner.Finding> shown = new ArrayList<>();
@@ -135,7 +136,8 @@ public class ChatTimeFixPlugin implements IPlugin {
             selectAll = root.findViewById(R.id.select_all);
             rows = root.findViewById(R.id.rows);
             removeSelected = root.findViewById(R.id.remove_selected);
-            root.findViewById(R.id.find).setOnClickListener(v -> find());
+            findButton = root.findViewById(R.id.find);
+            findButton.setOnClickListener(v -> find());
             selectAll.setOnCheckedChangeListener((b, checked) -> {
                 if (syncingSelectAll) {
                     return;
@@ -266,6 +268,8 @@ public class ChatTimeFixPlugin implements IPlugin {
                     root.post(() -> {
                         setAlert(!left.isEmpty());
                         showList(left);
+                        // After a removal the same button scans again, e.g. for new messages.
+                        findButton.setText(pluginContext.getString(R.string.rescan));
                         status.setText(pluginContext.getString(
                                 R.string.status_removed, removed, copy.size()));
                     });
