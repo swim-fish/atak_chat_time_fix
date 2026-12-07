@@ -2,6 +2,10 @@ package com.atakmap.android.chattimefix.plugin;
 
 import android.app.AlertDialog;
 import android.content.Context;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.LayerDrawable;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.View;
 import android.widget.Button;
 import android.widget.CheckBox;
@@ -37,6 +41,10 @@ public class ChatTimeFixPlugin implements IPlugin {
     private final Context pluginContext;
     private final IHostUIService uiService;
     private final ToolbarItem toolbarItem;
+    /** Tool icon: layer 0 is the white icon ATAK tints, layer 1 the yellow wrench. */
+    private final LayerDrawable toolIcon;
+    private final Drawable alertLayer;
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private final SimpleDateFormat fmt = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US);
 
     private Pane pane;
@@ -57,11 +65,16 @@ public class ChatTimeFixPlugin implements IPlugin {
         pluginContext.setTheme(R.style.ATAKPluginTheme);
         uiService = serviceController.getService(IHostUIService.class);
 
+        // ATAK tints only layer 0 of a LayerDrawable, so layer 1 keeps its yellow. Its alpha
+        // switches the wrench between yellow (future messages exist) and the plain menu color.
+        toolIcon = (LayerDrawable) pluginContext.getResources().getDrawable(R.drawable.ic_tool).mutate();
+        alertLayer = toolIcon.getDrawable(1);
+        alertLayer.setAlpha(0);
+
         toolbarItem = new ToolbarItem.Builder(
                         pluginContext.getString(R.string.app_name),
-                        // A LayerDrawable keeps the wrench in color: ATAK tints only layer 0.
                         MarshalManager.marshal(
-                                pluginContext.getResources().getDrawable(R.drawable.ic_tool),
+                                toolIcon,
                                 android.graphics.drawable.Drawable.class,
                                 gov.tak.api.commons.graphics.Drawable.class))
                 .setListener(new ToolbarItemAdapter() {
@@ -79,12 +92,39 @@ public class ChatTimeFixPlugin implements IPlugin {
         if (uiService != null) {
             uiService.addToolbarItem(toolbarItem);
         }
+        // ChatDatabase's change listener is not public, so the icon is checked once at start
+        // and again after every scan or removal in the pane.
+        checkIcon();
     }
 
     @Override
     public void onStop() {
         if (uiService != null) {
             uiService.removeToolbarItem(toolbarItem);
+        }
+    }
+
+    /** Checks for future messages in the background and updates the icon. */
+    private void checkIcon() {
+        runInBackground(() -> {
+            boolean future;
+            try {
+                future = scanner().hasAny(System.currentTimeMillis(), ChatTime.DEFAULT_TOLERANCE_MS);
+            } catch (RuntimeException e) {
+                Log.e(TAG, "icon check failed", e);
+                future = false;
+            }
+            final boolean alert = future;
+            mainHandler.post(() -> setAlert(alert));
+        });
+    }
+
+    private void setAlert(boolean alert) {
+        int alpha = alert ? 255 : 0;
+        if (alertLayer.getAlpha() != alpha) {
+            alertLayer.setAlpha(alpha);
+            toolIcon.invalidateSelf();
+            Log.d(TAG, "tool icon " + (alert ? "yellow: future messages" : "white"));
         }
     }
 
@@ -127,6 +167,7 @@ public class ChatTimeFixPlugin implements IPlugin {
                     scanner().scan(System.currentTimeMillis(), ChatTime.DEFAULT_TOLERANCE_MS);
             Log.d(TAG, "scan found " + found.size() + " future message(s)");
             root.post(() -> {
+                setAlert(!found.isEmpty());
                 showList(found);
                 status.setText(found.isEmpty()
                         ? pluginContext.getString(R.string.status_none)
@@ -223,6 +264,7 @@ public class ChatTimeFixPlugin implements IPlugin {
                     List<FutureMessageScanner.Finding> left =
                             scanner().scan(System.currentTimeMillis(), ChatTime.DEFAULT_TOLERANCE_MS);
                     root.post(() -> {
+                        setAlert(!left.isEmpty());
                         showList(left);
                         status.setText(pluginContext.getString(
                                 R.string.status_removed, removed, copy.size()));

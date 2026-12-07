@@ -41,12 +41,8 @@ public final class FutureMessageScanner {
     }
 
     public List<Finding> scan(long nowMs, long toleranceMs) {
-        Set<String> conversations = new LinkedHashSet<>();
-        addAll(conversations, db.getAvailableConversations());
-        addAll(conversations, db.getPersistedConversationIds());
-
         List<Finding> found = new ArrayList<>();
-        for (String conversationId : conversations) {
+        for (String conversationId : conversations()) {
             List<Bundle> rows = db.getHistory(conversationId, -1, false);
             if (rows == null) {
                 continue;
@@ -62,6 +58,34 @@ public final class FutureMessageScanner {
             }
         }
         return found;
+    }
+
+    /**
+     * True when any conversation has a future message. getHistory sorts newest first by the
+     * same effective time, so reading the first row of each conversation is enough.
+     */
+    public boolean hasAny(long nowMs, long toleranceMs) {
+        for (String conversationId : conversations()) {
+            List<Bundle> rows = db.getHistory(conversationId, 1, false);
+            if (rows == null || rows.isEmpty()) {
+                continue;
+            }
+            Bundle row = rows.get(0);
+            Long effective = ChatTime.effectiveTime(
+                    ChatTime.toMillis(row.get("receiveTime")),
+                    ChatTime.toMillis(row.get("sentTime")));
+            if (ChatTime.isFuture(effective, nowMs, toleranceMs)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private Set<String> conversations() {
+        Set<String> conversations = new LinkedHashSet<>();
+        addAll(conversations, db.getAvailableConversations());
+        addAll(conversations, db.getPersistedConversationIds());
+        return conversations;
     }
 
     /** Removes the given rows; returns how many deletions ChatDatabase reported as successful. */

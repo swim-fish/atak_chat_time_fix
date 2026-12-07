@@ -60,6 +60,11 @@ each worked; a new scan then found none, and the conversation order was
 normal again. Not yet tested on a release ATAK build, which needs a signed
 plugin.
 
+Icon state, same emulator: white with no future messages; after a message
+was sent with the emulator clock set one day ahead and ATAK restarted, the
+wrench turned yellow; after removing that message in the pane it turned
+white again.
+
 ## Icon
 
 `art/ic_chat_time_fix.svg` is the source of the plugin icon: a chat bubble
@@ -71,7 +76,20 @@ magick -background none -density 288 art/ic_chat_time_fix.svg -resize 48x48 -str
 ```
 
 The tool menu uses `drawable/ic_tool.xml`, a layer list of
-`ic_tool_base.png` (the bubble, from `art/ic_chat_time_fix_base.svg`) and
-`ic_tool_overlay.png` (the wrench, from `art/ic_chat_time_fix_overlay.svg`).
-ATAK's `NavButtonDrawable` tints only layer 0 with the user's icon color and
-draws the other layers as they are, so the wrench stays yellow in the menu.
+`ic_tool_base.png` (the whole icon in white, from
+`art/ic_chat_time_fix_base.svg`) and `ic_tool_overlay.png` (the yellow
+wrench, from `art/ic_chat_time_fix_overlay.svg`). ATAK's `NavButtonDrawable`
+tints only layer 0 with the user's icon color and draws the other layers as
+they are.
+
+The plugin uses this to show state:
+
+- **White**: no future messages. Layer 1 has alpha 0, so the icon is all
+  menu color.
+- **Yellow wrench**: at least one future message. Layer 1 has alpha 255.
+
+The plugin checks once when it starts and again after every scan or removal
+in the pane. It does not watch the chat database: `ChatDatabaseListener` is
+not public, so a message that arrives later shows only after the next scan
+or ATAK restart. The check reads only the newest row of each conversation,
+because `getHistory` sorts by the same effective time.

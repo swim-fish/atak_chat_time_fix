@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="64" height="64" viewBox="0 0 64 64">
-  <!-- Tool menu overlay layer (drawn in its own colors): a chat bubble (message) with a wrench (fix) over its lower-right corner. -->
+  <!-- Tool menu overlay layer, drawn in its own colors and shown only while future messages exist: a chat bubble (message) with a wrench (fix) over its lower-right corner. -->
   <defs>
     <g id="wrench">
       <circle cx="0" cy="0" r="8.5"/>

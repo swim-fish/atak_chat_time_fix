@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="64" height="64" viewBox="0 0 64 64">
-  <!-- Tool menu base layer (ATAK tints it): a chat bubble (message) with a wrench (fix) over its lower-right corner. -->
+  <!-- Tool menu base layer, tinted by ATAK; the wrench is white here so the whole icon takes the menu color: a chat bubble (message) with a wrench (fix) over its lower-right corner. -->
   <defs>
     <g id="wrench">
       <circle cx="0" cy="0" r="8.5"/>
@@ -24,5 +24,10 @@
     <circle cx="19" cy="25" r="3.4" fill="#fff"/>
     <circle cx="30" cy="25" r="3.4" fill="#fff"/>
     <circle cx="41" cy="25" r="3.4" fill="#fff"/>
+  </g>
+  <g transform="translate(41,41) rotate(45)">
+    <g fill="#fff" mask="url(#jaw)">
+      <use xlink:href="#wrench"/>
+    </g>
   </g>
 </svg>
