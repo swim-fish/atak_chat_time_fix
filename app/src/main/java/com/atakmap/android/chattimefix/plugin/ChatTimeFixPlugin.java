@@ -2,9 +2,10 @@ package com.atakmap.android.chattimefix.plugin;
 
 import android.app.AlertDialog;
 import android.content.Context;
-import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
+import android.widget.CheckBox;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import com.atak.plugins.impl.PluginContextProvider;
@@ -24,25 +25,31 @@ import gov.tak.platform.marshal.MarshalManager;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
-import java.util.UUID;
 
 public class ChatTimeFixPlugin implements IPlugin {
 
     private static final String TAG = "ChatTimeFix";
-    private static final String ALL_CHAT_ROOMS = "All Chat Rooms";
 
     private final Context pluginContext;
     private final IHostUIService uiService;
     private final ToolbarItem toolbarItem;
+    private final SimpleDateFormat fmt = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US);
+
     private Pane pane;
     private View root;
     private TextView status;
-    private TextView results;
-    private Button delete;
-    private List<FutureMessageScanner.Finding> lastFindings = new ArrayList<>();
+    private CheckBox selectAll;
+    private LinearLayout rows;
+    private Button removeSelected;
+
+    /** Findings shown in the list, in the same order as {@link #boxes}. */
+    private final List<FutureMessageScanner.Finding> shown = new ArrayList<>();
+    private final List<CheckBox> boxes = new ArrayList<>();
+    private boolean syncingSelectAll;
 
     public ChatTimeFixPlugin(IServiceController serviceController) {
         PluginContextProvider ctxProvider = serviceController.getService(PluginContextProvider.class);
@@ -84,11 +91,20 @@ public class ChatTimeFixPlugin implements IPlugin {
         if (pane == null) {
             root = PluginLayoutInflater.inflate(pluginContext, R.layout.main_layout, null);
             status = root.findViewById(R.id.status);
-            results = root.findViewById(R.id.results);
-            delete = root.findViewById(R.id.delete);
-            root.findViewById(R.id.scan).setOnClickListener(v -> scan());
-            delete.setOnClickListener(v -> confirmDelete());
-            root.findViewById(R.id.add_test).setOnClickListener(v -> addTestMessage());
+            selectAll = root.findViewById(R.id.select_all);
+            rows = root.findViewById(R.id.rows);
+            removeSelected = root.findViewById(R.id.remove_selected);
+            root.findViewById(R.id.find).setOnClickListener(v -> find());
+            selectAll.setOnCheckedChangeListener((b, checked) -> {
+                if (syncingSelectAll) {
+                    return;
+                }
+                for (CheckBox box : boxes) {
+                    box.setChecked(checked);
+                }
+                updateSelection();
+            });
+            removeSelected.setOnClickListener(v -> confirmRemove(selected()));
             pane = new PaneBuilder(root)
                     .setMetaValue(Pane.RELATIVE_LOCATION, Pane.Location.Default)
                     .setMetaValue(Pane.PREFERRED_WIDTH_RATIO, 0.5D)
@@ -104,81 +120,114 @@ public class ChatTimeFixPlugin implements IPlugin {
         return new FutureMessageScanner(ChatDatabase.getInstance(pluginContext));
     }
 
-    private void scan() {
+    private void find() {
         runInBackground(() -> {
             List<FutureMessageScanner.Finding> found =
                     scanner().scan(System.currentTimeMillis(), ChatTime.DEFAULT_TOLERANCE_MS);
             Log.d(TAG, "scan found " + found.size() + " future message(s)");
-            root.post(() -> show(found));
+            root.post(() -> {
+                showList(found);
+                status.setText(found.isEmpty()
+                        ? pluginContext.getString(R.string.status_none)
+                        : pluginContext.getString(R.string.status_found, found.size()));
+            });
         });
     }
 
-    private void show(List<FutureMessageScanner.Finding> found) {
-        lastFindings = found;
-        delete.setEnabled(!found.isEmpty());
-        status.setText(found.isEmpty()
-                ? pluginContext.getString(R.string.status_none)
-                : pluginContext.getString(R.string.status_found, found.size()));
-        SimpleDateFormat fmt = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US);
-        StringBuilder sb = new StringBuilder();
+    /** Rebuilds the selectable list; nothing is checked until the user picks. */
+    private void showList(List<FutureMessageScanner.Finding> found) {
+        shown.clear();
+        boxes.clear();
+        rows.removeAllViews();
         for (FutureMessageScanner.Finding f : found) {
-            sb.append(fmt.format(new Date(f.effectiveTime)))
-                    .append(f.receiveTime != null ? " (receive)" : " (sent)")
-                    .append("  [").append(f.conversationName).append("]  ")
-                    .append(f.senderCallsign).append(": ")
-                    .append(f.message)
-                    .append('\n');
+            LinearLayout row = new LinearLayout(pluginContext);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setGravity(android.view.Gravity.CENTER_VERTICAL);
+            int pad = (int) (4 * pluginContext.getResources().getDisplayMetrics().density);
+            row.setPadding(0, pad, 0, pad);
+
+            CheckBox box = new CheckBox(pluginContext);
+            box.setOnCheckedChangeListener((b, checked) -> updateSelection());
+            row.addView(box, new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT));
+
+            TextView text = new TextView(pluginContext);
+            text.setText(describe(f));
+            text.setTextColor(0xffffffff);
+            text.setOnClickListener(v -> box.toggle());
+            row.addView(text, new LinearLayout.LayoutParams(
+                    0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+
+            Button remove = new Button(pluginContext);
+            remove.setText(pluginContext.getString(R.string.remove));
+            remove.setOnClickListener(v -> confirmRemove(Collections.singletonList(f)));
+            row.addView(remove, new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT));
+
+            rows.addView(row);
+            shown.add(f);
+            boxes.add(box);
         }
-        results.setText(sb.toString());
+        int visibility = found.isEmpty() ? View.GONE : View.VISIBLE;
+        selectAll.setVisibility(visibility);
+        removeSelected.setVisibility(visibility);
+        updateSelection();
     }
 
-    private void confirmDelete() {
-        final List<FutureMessageScanner.Finding> targets = new ArrayList<>(lastFindings);
+    private List<FutureMessageScanner.Finding> selected() {
+        List<FutureMessageScanner.Finding> out = new ArrayList<>();
+        for (int i = 0; i < boxes.size(); i++) {
+            if (boxes.get(i).isChecked()) {
+                out.add(shown.get(i));
+            }
+        }
+        return out;
+    }
+
+    private void updateSelection() {
+        int count = selected().size();
+        removeSelected.setEnabled(count > 0);
+        removeSelected.setText(pluginContext.getString(R.string.remove_selected, count));
+        syncingSelectAll = true;
+        selectAll.setChecked(!boxes.isEmpty() && count == boxes.size());
+        syncingSelectAll = false;
+    }
+
+    private String describe(FutureMessageScanner.Finding f) {
+        return fmt.format(new Date(f.effectiveTime))
+                + "  [" + f.conversationName + "]\n"
+                + f.senderCallsign + ": " + f.message;
+    }
+
+    /** Shows the messages that will be removed and removes them only on OK. */
+    private void confirmRemove(List<FutureMessageScanner.Finding> targets) {
         if (targets.isEmpty()) {
             return;
         }
+        StringBuilder list = new StringBuilder();
+        for (FutureMessageScanner.Finding f : targets) {
+            list.append("• ").append(describe(f)).append("\n\n");
+        }
+        list.append(pluginContext.getString(R.string.confirm_footer));
+        final List<FutureMessageScanner.Finding> copy = new ArrayList<>(targets);
         new AlertDialog.Builder(MapView.getMapView().getContext())
-                .setTitle(pluginContext.getString(R.string.confirm_title, targets.size()))
-                .setMessage(pluginContext.getString(R.string.confirm_body))
+                .setTitle(pluginContext.getString(R.string.confirm_title, copy.size()))
+                .setMessage(list.toString())
                 .setNegativeButton(android.R.string.cancel, null)
                 .setPositiveButton(android.R.string.ok, (d, w) -> runInBackground(() -> {
-                    int removed = scanner().remove(targets);
-                    Log.d(TAG, "removed " + removed + " of " + targets.size());
+                    int removed = scanner().remove(copy);
+                    Log.d(TAG, "removed " + removed + " of " + copy.size());
                     List<FutureMessageScanner.Finding> left =
                             scanner().scan(System.currentTimeMillis(), ChatTime.DEFAULT_TOLERANCE_MS);
                     root.post(() -> {
-                        show(left);
+                        showList(left);
                         status.setText(pluginContext.getString(
-                                R.string.status_removed, removed, targets.size()));
+                                R.string.status_removed, removed, copy.size()));
                     });
                 }))
                 .show();
-    }
-
-    private void addTestMessage() {
-        runInBackground(() -> {
-            long future = System.currentTimeMillis() + 24L * 60 * 60 * 1000;
-            Bundle b = new Bundle();
-            b.putString("conversationName", ALL_CHAT_ROOMS);
-            b.putString("conversationId", ALL_CHAT_ROOMS);
-            b.putString("messageId", UUID.randomUUID().toString());
-            b.putString("senderUid", "lab-chattimefix-test");
-            b.putString("senderCallsign", "TIME-FIX-TEST");
-            b.putString("parent", "RootContactGroup");
-            b.putString("message", "future test message (+1 day)");
-            b.putLong("sentTime", future);
-            b.putLong("receiveTime", future);
-            boolean ok;
-            try {
-                ok = !ChatDatabase.getInstance(pluginContext).addChat(b).isEmpty();
-            } catch (RuntimeException e) {
-                Log.e(TAG, "addChat failed", e);
-                ok = false;
-            }
-            final boolean added = ok;
-            root.post(() -> status.setText(pluginContext.getString(
-                    added ? R.string.status_test_added : R.string.status_test_failed)));
-        });
     }
 
     private static void runInBackground(Runnable r) {

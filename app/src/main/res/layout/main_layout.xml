@@ -16,27 +16,12 @@
             android:text="@string/pane_hint"
             android:textColor="@color/white" />
 
-        <LinearLayout
+        <Button
+            android:id="@+id/find"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:paddingTop="6dp">
-
-            <Button
-                android:id="@+id/scan"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="@string/scan" />
-
-            <Button
-                android:id="@+id/delete"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:enabled="false"
-                android:text="@string/delete" />
-        </LinearLayout>
+            android:layout_marginTop="6dp"
+            android:text="@string/find" />
 
         <TextView
             android:id="@+id/status"
@@ -45,19 +30,27 @@
             android:paddingTop="6dp"
             android:textColor="@color/heading_yellow" />
 
-        <TextView
-            android:id="@+id/results"
+        <CheckBox
+            android:id="@+id/select_all"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:paddingTop="6dp"
+            android:text="@string/select_all"
             android:textColor="@color/white"
-            android:textIsSelectable="true" />
+            android:visibility="gone" />
+
+        <LinearLayout
+            android:id="@+id/rows"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
 
         <Button
-            android:id="@+id/add_test"
+            android:id="@+id/remove_selected"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="18dp"
-            android:text="@string/add_test" />
+            android:enabled="false"
+            android:text="@string/remove_selected"
+            android:visibility="gone" />
+
     </LinearLayout>
 </ScrollView>

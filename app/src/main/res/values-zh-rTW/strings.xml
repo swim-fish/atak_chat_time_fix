@@ -2,15 +2,14 @@
 <resources>
     <string name="app_name">聊天時間修正</string>
     <string name="app_desc">找出時間在未來的聊天訊息並刪除，讓對話不再被卡住。</string>
-    <string name="pane_hint">列出 ATAK 排序時晚於現在的聊天訊息（看 receiveTime，沒有時看 sentTime）。刪除只會刪掉列出的訊息。</string>
-    <string name="scan">掃描</string>
-    <string name="delete">刪除列出的訊息</string>
-    <string name="add_test">新增測試訊息（+1 天，All Chat Rooms）</string>
+    <string name="pane_hint">找出 ATAK 排序時晚於現在的聊天訊息（看 receiveTime，沒有時看 sentTime）。勾選要移除的訊息；確認之前不會移除任何訊息。</string>
+    <string name="find">清除未來訊息</string>
+    <string name="select_all">全選</string>
+    <string name="remove">移除</string>
+    <string name="remove_selected">移除選取的訊息（%1$d）</string>
     <string name="status_none">沒有找到未來時間的訊息（容許誤差 5 分鐘）。</string>
-    <string name="status_found">找到 %1$d 則未來時間的訊息。</string>
-    <string name="status_removed">已刪除 %1$d / %2$d 則。請重新打開對話以更新畫面。</string>
-    <string name="status_test_added">已新增測試訊息。請打開 All Chat Rooms，再按掃描。</string>
-    <string name="status_test_failed">新增測試訊息失敗，請看 ATAK 的記錄。</string>
-    <string name="confirm_title">要刪除 %1$d 則訊息嗎？</string>
-    <string name="confirm_body">刪除後無法復原。</string>
+    <string name="status_found">找到 %1$d 則未來時間的訊息，請勾選要移除的訊息。</string>
+    <string name="status_removed">已移除 %1$d / %2$d 則。請重新打開對話以更新畫面。</string>
+    <string name="confirm_title">要移除 %1$d 則訊息嗎？</string>
+    <string name="confirm_footer">移除後無法復原。</string>
 </resources>

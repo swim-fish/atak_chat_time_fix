@@ -22,11 +22,13 @@ the rows cannot be edited from outside ATAK. This plugin uses the public
 
 Open **Chat Time Fix** from the ATAK tool menu.
 
-- **Scan** lists messages whose sort time is more than 5 minutes after now.
-- **Delete listed** removes exactly those messages after a confirmation
-  (`ChatDatabase.removeChatMessage`). Reopen the conversation to refresh it.
-- **Add test message** writes a message dated +1 day into All Chat Rooms, to
-  reproduce the problem on a test device.
+1. **Clear future messages** lists every message whose sort time is more
+   than 5 minutes after now. Nothing is selected or removed yet.
+2. Pick messages with their check boxes, or use **Select all**, then press
+   **Remove selected (n)**. Each row also has its own **Remove** button.
+3. A confirmation lists the messages that will be removed. Only **OK**
+   removes them (`ChatDatabase.removeChatMessage`); **Cancel** keeps them.
+   Reopen the conversation to refresh it.
 
 Deleting a message in ATAK does not delete any copy kept by another app (for
 example the Meshtastic app); such an app may deliver it again.
@@ -50,7 +52,10 @@ ATAK 5.6 and later load it. Override with `-PatakVersion=5.8.0`.
 
 ## Tested
 
-ATAK-CIV 5.7.0.15 developer build on an x86_64 emulator (API 36): the test
-message reproduced the stuck conversation, Scan found it, and Delete restored
-the normal order. Not yet tested on a release ATAK build, which needs a
-signed plugin.
+ATAK-CIV 5.7.0.15 developer build on an x86_64 emulator (API 36). Messages
+dated +1 day were added to All Chat Rooms with an earlier test-only build.
+They reproduced the stuck conversation. Removing one with its own button,
+cancelling a two-message selection, and removing the rest with Select all
+each worked; a new scan then found none, and the conversation order was
+normal again. Not yet tested on a release ATAK build, which needs a signed
+plugin.
