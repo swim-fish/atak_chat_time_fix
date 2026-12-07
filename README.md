@@ -70,4 +70,8 @@ plugin.
 magick -background none -density 288 art/ic_chat_time_fix.svg -resize 48x48 -strip PNG32:app/src/main/res/drawable-mdpi/ic_launcher.png
 ```
 
-ATAK's tool menu draws the icon in white; the plugin list shows its colors.
+The tool menu uses `drawable/ic_tool.xml`, a layer list of
+`ic_tool_base.png` (the bubble, from `art/ic_chat_time_fix_base.svg`) and
+`ic_tool_overlay.png` (the wrench, from `art/ic_chat_time_fix_overlay.svg`).
+ATAK's `NavButtonDrawable` tints only layer 0 with the user's icon color and
+draws the other layers as they are, so the wrench stays yellow in the menu.

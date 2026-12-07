@@ -59,10 +59,11 @@ public class ChatTimeFixPlugin implements IPlugin {
 
         toolbarItem = new ToolbarItem.Builder(
                         pluginContext.getString(R.string.app_name),
+                        // A LayerDrawable keeps the wrench in color: ATAK tints only layer 0.
                         MarshalManager.marshal(
-                                pluginContext.getResources().getDrawable(R.drawable.ic_launcher),
+                                pluginContext.getResources().getDrawable(R.drawable.ic_tool),
                                 android.graphics.drawable.Drawable.class,
-                                gov.tak.api.commons.graphics.Bitmap.class))
+                                gov.tak.api.commons.graphics.Drawable.class))
                 .setListener(new ToolbarItemAdapter() {
                     @Override
                     public void onClick(ToolbarItem item) {

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tool menu icon. ATAK tints only layer 0 (the bubble) with the user's
+     icon color and draws later layers in their own colors, so the wrench
+     keeps its yellow. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@drawable/ic_tool_base" />
+    <item android:drawable="@drawable/ic_tool_overlay" />
+</layer-list>
