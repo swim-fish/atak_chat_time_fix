@@ -79,6 +79,10 @@ white again. With the button showing **Rescan**, another message was sent
 with the clock one day ahead; **Rescan** listed it and turned the wrench
 yellow, and removing it turned the wrench white.
 
+Release build 1.0.0 (`assembleCivRelease`, R8, re-signed with a debug key for
+the emulator): the wrench was yellow at start with a future message; Select
+all and removal turned it white and showed **Rescan**.
+
 ## Icon
 
 `art/ic_chat_time_fix.svg` is the source of the plugin icon: a chat bubble
