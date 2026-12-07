@@ -59,3 +59,15 @@ cancelling a two-message selection, and removing the rest with Select all
 each worked; a new scan then found none, and the conversation order was
 normal again. Not yet tested on a release ATAK build, which needs a signed
 plugin.
+
+## Icon
+
+`art/ic_chat_time_fix.svg` is the source of the plugin icon: a chat bubble
+(message) with a wrench (fix). The `ic_launcher.png` files under
+`app/src/main/res/drawable-*dpi/` are rendered from it, for example:
+
+```
+magick -background none -density 288 art/ic_chat_time_fix.svg -resize 48x48 -strip PNG32:app/src/main/res/drawable-mdpi/ic_launcher.png
+```
+
+ATAK's tool menu draws the icon in white; the plugin list shows its colors.
