@@ -1,0 +1,4 @@
+# Git LFS for documentation images. Run `git lfs install` once per clone;
+# `git lfs pull` fetches the real bytes.
+docs/images/*.png filter=lfs diff=lfs merge=lfs -text
+docs/images/*.jpg filter=lfs diff=lfs merge=lfs -text

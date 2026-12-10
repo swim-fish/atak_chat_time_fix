@@ -1,5 +1,7 @@
 # Chat Time Fix (ATAK plugin)
 
+<img src="docs/images/00-icon.png" alt="Chat Time Fix icon" width="96">
+
 Finds GeoChat messages whose time lies in the future and removes them.
 
 ## Why
@@ -20,7 +22,16 @@ the rows cannot be edited from outside ATAK. This plugin uses the public
 
 ## Use
 
+Install the APK, then load the plugin in ATAK's Plugins screen (**TAK
+Package Mgmt**). If the plugin is not listed, use **Sync Now** in the screen's
+menu. The blue shield means the plugin is signed by the TAK Third Party
+Pipeline but not officially signed by TAK.
+
+![Chat Time Fix loaded in TAK Package Mgmt](docs/images/01-plugin-list-loaded.png)
+
 Open **Chat Time Fix** from the ATAK tool menu.
+
+![Chat Time Fix in the ATAK tool menu](docs/images/02-tools-menu.png)
 
 1. **Clear future messages** lists every message whose sort time is more
    than 5 minutes after now. Nothing is selected or removed yet.
@@ -31,6 +42,8 @@ Open **Chat Time Fix** from the ATAK tool menu.
    Reopen the conversation to refresh it.
 4. After a removal the first button reads **Rescan**. Press it to scan again,
    for example after more future messages arrive.
+
+![Chat Time Fix pane after a scan that found no future messages](docs/images/03-pane-no-future.png)
 
 Deleting a message in ATAK does not delete any copy kept by another app (for
 example the Meshtastic app); such an app may deliver it again.
@@ -101,6 +114,8 @@ tints only layer 0 with the user's icon color and draws the other layers as
 they are.
 
 The plugin uses this to show state:
+
+![Tool menu icon: white with no future messages, yellow wrench with future messages](docs/images/04-tool-icon-states.png)
 
 - **White**: no future messages. Layer 1 has alpha 0, so the icon is all
   menu color.
