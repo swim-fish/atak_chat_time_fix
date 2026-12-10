@@ -2,7 +2,7 @@
 
 How to build a release of Chat Time Fix through the TAK Third Party Pipeline
 (TPP). TPP builds the source archive with `assembleCivRelease`, scans it
-(Fortify and OWASP dependency-check), and signs the APK with the
+(Fortify, plus a CycloneDX SBOM), and signs the APK with the
 `TAK Product Center ATAK Untrusted Plugin Release` certificate.
 
 Uploading to TPP, pushing tags and publishing a release are outward actions:
@@ -58,7 +58,8 @@ The script writes `dist/release-v<VERSION>/`:
 | `...-civ-release-unsigned.apk` (signed by TPP despite the name) | `ATAK-Plugin-ChatTimeFix-v<VERSION>-ATAK-5.6+.apk` |
 | `civRelease-app-mapping.txt` | `mapping-v<VERSION>.txt` |
 | `fortify_scan_results.pdf` | `security-scan-v<VERSION>.pdf` |
-| `dependency-check-report.html` | `dependency-check-v<VERSION>.html` |
+| `bom.json` (CycloneDX SBOM) | `sbom-v<VERSION>.cdx.json` |
+| `dependency-check-report.html` (older bundles only) | `dependency-check-v<VERSION>.html` |
 | source zip from step 1 | `source-archive-v<VERSION>.zip` |
 
 It also writes `provenance-v<VERSION>.json` (source commit, archive and APK
